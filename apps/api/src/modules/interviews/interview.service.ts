@@ -106,6 +106,11 @@ export class InterviewService {
     return toCandidateSessionSummary(session);
   }
 
+  async deleteById(id: string, requesterCandidateId?: string): Promise<void> {
+    const session = await this.requireSession(id, requesterCandidateId);
+    await this.sessionRepo.deleteById(session.id);
+  }
+
   async start(id: string, requesterCandidateId?: string): Promise<CurrentQuestionResponseDTO> {
     const session = await this.requireSession(id, requesterCandidateId);
     const engineState = hydrateInterviewState(session);

@@ -15,6 +15,7 @@ import {
   TranscriptRepository,
 } from "./database/repositories/index.js";
 import { createErrorHandler, notFoundHandler } from "./middleware/error-handler.js";
+import { createRateLimiter } from "./middleware/rate-limit.js";
 import { createAgentRouter } from "./modules/agent/agent.routes.js";
 import { AgentToolsService } from "./modules/agent/agent-tools.service.js";
 import { createModulesRouter } from "./modules/catalog/module.routes.js";
@@ -49,7 +50,15 @@ export function createApp({ env, logger = createLogger(env), prisma }: CreateApp
       credentials: true,
     }),
   );
-  app.use(express.json({ limit: "1mb" }));
+  app.use(express.json({ limit: "256kb" }));
+  app.use(
+    "/api/v1",
+    createRateLimiter({
+      maxRequests: env.RATE_LIMIT_MAX_REQUESTS,
+      windowMs: 60 * 1000,
+      enabled: env.NODE_ENV !== "test",
+    }),
+  );
   app.use(
     pinoHttp({
       logger,

@@ -42,6 +42,30 @@ export function createErrorHandler(logger: AppLogger): ErrorRequestHandler {
       return;
     }
 
+    if (typeof err === "object" && err !== null && "type" in err) {
+      const parserErr = err as { type?: string };
+      if (parserErr.type === "entity.too.large") {
+        res.status(413).json({
+          error: {
+            code: "PAYLOAD_TOO_LARGE",
+            message: "Request body exceeds maximum allowed size",
+            ...(requestId ? { requestId } : {}),
+          },
+        } satisfies ApiErrorResponse);
+        return;
+      }
+      if (parserErr.type === "entity.parse.failed") {
+        res.status(400).json({
+          error: {
+            code: "INVALID_JSON",
+            message: "Request body contains invalid JSON",
+            ...(requestId ? { requestId } : {}),
+          },
+        } satisfies ApiErrorResponse);
+        return;
+      }
+    }
+
     logger.error({ err, requestId, path: req.path, method: req.method }, "Unhandled server error");
 
     const payload: ApiErrorResponse = {

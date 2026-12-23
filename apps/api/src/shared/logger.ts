@@ -10,6 +10,8 @@ export function createLogger(env: Pick<AppEnv, "LOG_LEVEL" | "NODE_ENV">) {
         "req.headers.cookie",
         "res.headers['set-cookie']",
         "*.apiKey",
+        "*.ephemeralToken",
+        "*.wsEndpoint",
         "*.OPENAI_API_KEY",
         "*.GEMINI_API_KEY",
         "*.DATABASE_URL",

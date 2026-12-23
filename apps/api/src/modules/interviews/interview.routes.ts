@@ -17,6 +17,7 @@ export function createInterviewRouter(service: InterviewService): Router {
   router.post("/", validateBody(CreateInterviewRequestSchema), controller.create);
   router.get("/", controller.list);
   router.get("/:id", validateParams(UuidParamSchema), controller.getById);
+  router.delete("/:id", validateParams(UuidParamSchema), controller.remove);
 
   router.post("/:id/start", validateParams(UuidParamSchema), controller.start);
   router.post("/:id/pause", validateParams(UuidParamSchema), controller.pause);

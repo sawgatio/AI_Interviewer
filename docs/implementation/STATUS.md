@@ -22,8 +22,8 @@
 | 08 | Voice Agent and Interview Orchestration | Completed | `1106886` | Restricted Zod tool gate (`agent-tools`), prompt-injection-resistant context builder (no rubrics/future Qs), Gemini `functionDeclarations`, integration tests |
 | 09 | Frontend Interview Experience | Completed | `fa27f94` | Next.js 15 Dashboard, Configuration, Pre-interview Lobby, Live Interview Call Screen (with confirmation modal), and mode-gated Report page |
 | 10 | Evaluation Engine and Hiring Reports | Completed | `910292e` | Separate 5×2=10 evaluator (`MockEvaluationProvider` + `GeminiEvaluationProvider`), strict Zod validation, Round 1 (`/100`) & Final (`/200`) reports, non-fatal auto-evaluation on question completion |
-| 11 | End-to-End Testing and Reliability | Completed | Pending commit | Full 20-question seeded interview test, simulated restart recovery, concurrent duplicate answer/completion protection, and LLM outage resilience tests |
-| 12 | Security, Privacy and Observability | Not Started | — | — |
+| 11 | End-to-End Testing and Reliability | Completed | `bf3eecb` | Full 20-question seeded interview test, simulated restart recovery, concurrent duplicate answer/completion protection, and LLM outage resilience tests |
+| 12 | Security, Privacy and Observability | Completed | Pending commit | Rate limiter (`429`), 256 KB body limit, ephemeral token/secret log redaction, `DELETE /api/v1/interviews/:id` cascade deletion, Helmet/header tests |
 | 13 | Documentation and Release Readiness | Not Started | — | — |
 | 14 | Optional Scaling and Advanced Capabilities | Not Started | — | Post-MVP only |
 

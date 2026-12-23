@@ -16,6 +16,7 @@ export function createInterviewController(service: InterviewService): {
   create: RequestHandler;
   list: RequestHandler;
   getById: RequestHandler;
+  remove: RequestHandler;
   start: RequestHandler;
   pause: RequestHandler;
   resume: RequestHandler;
@@ -42,6 +43,11 @@ export function createInterviewController(service: InterviewService): {
   const getById: RequestHandler = async (req, res) => {
     const session = await service.getById(req.params.id as string, readRequesterCandidateId(req));
     res.status(200).json({ data: session });
+  };
+
+  const remove: RequestHandler = async (req, res) => {
+    await service.deleteById(req.params.id as string, readRequesterCandidateId(req));
+    res.status(204).send();
   };
 
   const start: RequestHandler = async (req, res) => {
@@ -103,6 +109,7 @@ export function createInterviewController(service: InterviewService): {
     create,
     list,
     getById,
+    remove,
     start,
     pause,
     resume,
