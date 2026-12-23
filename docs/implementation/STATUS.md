@@ -23,7 +23,7 @@
 | 10 | Evaluation Engine and Hiring Reports | Completed | `910292e` | Separate 5×2=10 evaluator (`Mock` + `Gemini`), strict Zod validation, Round 1 (`/100`) & Final (`/200`) reports |
 | 11 | End-to-End Testing and Reliability | Completed | `bf3eecb` | Full 20-question seeded test, simulated restart recovery, concurrent duplicate race tests, LLM outage resilience |
 | 12 | Security, Privacy and Observability | Completed | `c1614a0` | Rate limiter (`429`), 256 KB body limit (`413`), token/secret log redaction, `DELETE /api/v1/interviews/:id` cascade deletion |
-| 13 | Documentation and Release Readiness | Completed | Pending commit | `README.md`, setup/dev/operations/security/privacy docs, final verification |
+| 13 | Documentation and Release Readiness | Completed | `f74bcef` | `README.md`, setup/dev/operations/security/privacy docs, final verification |
 | 14 | Optional Scaling and Advanced Capabilities | Deferred (Post-MVP) | — | Redis, BullMQ, telephony/SIP, code sandbox, multi-provider analytics |
 
 ---
