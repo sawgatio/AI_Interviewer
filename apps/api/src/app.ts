@@ -15,12 +15,14 @@ import {
   TranscriptRepository,
 } from "./database/repositories/index.js";
 import { createErrorHandler, notFoundHandler } from "./middleware/error-handler.js";
+import { createModulesRouter } from "./modules/catalog/module.routes.js";
 import { createCandidateRouter } from "./modules/candidates/candidate.routes.js";
 import { CandidateService } from "./modules/candidates/candidate.service.js";
 import { createInterviewRouter } from "./modules/interviews/interview.routes.js";
 import { InterviewService } from "./modules/interviews/interview.service.js";
 import { createReportRouter } from "./modules/reports/report.routes.js";
 import { ReportService } from "./modules/reports/report.service.js";
+import { createVoiceProvider } from "./modules/voice/voice.provider.js";
 import { createVoiceRouter } from "./modules/voice/voice.routes.js";
 import { VoiceSessionService } from "./modules/voice/voice.service.js";
 import { createLogger, type AppLogger } from "./shared/logger.js";
@@ -87,9 +89,10 @@ export function createApp({ env, logger = createLogger(env), prisma }: CreateApp
       sessionRepo,
       transcriptRepo,
     );
-    const voiceService = new VoiceSessionService(env, sessionRepo);
+    const voiceService = new VoiceSessionService(createVoiceProvider(env), sessionRepo);
     const reportService = new ReportService(sessionRepo, transcriptRepo, evaluationRepo);
 
+    app.use("/api/v1/modules", createModulesRouter(prisma));
     app.use("/api/v1/candidates", createCandidateRouter(candidateService));
     app.use("/api/v1/interviews", createInterviewRouter(interviewService));
     app.use("/api/v1/interviews", createReportRouter(reportService));

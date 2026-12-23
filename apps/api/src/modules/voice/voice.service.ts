@@ -1,23 +1,28 @@
-import { randomUUID } from "node:crypto";
-import type { AppEnv } from "../../config/env.js";
 import type { InterviewSessionRepository } from "../../database/repositories/index.js";
 import { assertCandidateOwnership } from "../../shared/engine-errors.js";
 import { conflictError, notFoundError } from "../../shared/errors.js";
+import type { VoiceProvider } from "./voice.provider.js";
 
 export interface VoiceSessionResponse {
   id: string;
   interviewSessionId: string;
-  provider: "mock" | "gemini" | "openai";
+  provider: "mock" | "gemini";
+  transport: "mock" | "websocket";
   status: "ACTIVE" | "CLOSED" | "FAILED";
   mockMode: boolean;
   externalSessionId: string | null;
+  ephemeralToken?: string;
+  wsEndpoint?: string;
+  model?: string;
+  voiceName?: string;
+  expiresAt?: string;
   createdAt: string;
   closedAt: string | null;
 }
 
 export class VoiceSessionService {
   constructor(
-    private readonly env: Pick<AppEnv, "MOCK_MODE" | "VOICE_PROVIDER">,
+    private readonly voiceProvider: VoiceProvider,
     private readonly sessionRepo: InterviewSessionRepository,
   ) {}
 
@@ -35,20 +40,29 @@ export class VoiceSessionService {
       throw conflictError(`Cannot start voice session for ${interview.status} interview`);
     }
 
-    const provider = this.env.MOCK_MODE ? "mock" : this.env.VOICE_PROVIDER;
+    const provisioned = await this.voiceProvider.provisionSession({
+      interviewSessionId: interview.id,
+    });
+
     const record = await this.sessionRepo.createVoiceSession({
       sessionId: interview.id,
-      provider,
-      externalSessionId: provider === "mock" ? `mock-voice-${randomUUID()}` : undefined,
+      provider: provisioned.provider,
+      externalSessionId: provisioned.externalSessionId,
     });
 
     return {
       id: record.id,
       interviewSessionId: record.sessionId,
-      provider: provider,
+      provider: provisioned.provider,
+      transport: provisioned.transport,
       status: record.status,
-      mockMode: provider === "mock",
+      mockMode: provisioned.provider === "mock",
       externalSessionId: record.externalSessionId,
+      ...(provisioned.ephemeralToken ? { ephemeralToken: provisioned.ephemeralToken } : {}),
+      ...(provisioned.wsEndpoint ? { wsEndpoint: provisioned.wsEndpoint } : {}),
+      ...(provisioned.model ? { model: provisioned.model } : {}),
+      ...(provisioned.voiceName ? { voiceName: provisioned.voiceName } : {}),
+      ...(provisioned.expiresAt ? { expiresAt: provisioned.expiresAt } : {}),
       createdAt: record.createdAt.toISOString(),
       closedAt: record.closedAt ? record.closedAt.toISOString() : null,
     };
@@ -72,13 +86,14 @@ export class VoiceSessionService {
         ? existing
         : await this.sessionRepo.updateVoiceSessionStatus(voiceSessionId, "CLOSED");
 
+    const provider = closed.provider === "gemini" ? "gemini" : "mock";
     return {
       id: closed.id,
       interviewSessionId: closed.sessionId,
-      provider:
-        closed.provider === "gemini" || closed.provider === "openai" ? closed.provider : "mock",
+      provider,
+      transport: provider === "gemini" ? "websocket" : "mock",
       status: closed.status,
-      mockMode: closed.provider === "mock",
+      mockMode: provider === "mock",
       externalSessionId: closed.externalSessionId,
       createdAt: closed.createdAt.toISOString(),
       closedAt: closed.closedAt ? closed.closedAt.toISOString() : null,

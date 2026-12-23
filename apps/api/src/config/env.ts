@@ -15,7 +15,15 @@ const EnvSchema = z.object({
   VOICE_PROVIDER: z.enum(["mock", "gemini", "openai"]).default("mock"),
   EVALUATION_PROVIDER: z.enum(["mock", "gemini", "openai"]).default("mock"),
   GEMINI_API_KEY: z.string().optional(),
+  GEMINI_LIVE_MODEL: z
+    .string()
+    .min(1)
+    .default("models/gemini-2.5-flash-native-audio-preview-09-2025"),
+  GEMINI_EVAL_MODEL: z.string().min(1).default("gemini-2.5-flash"),
+  GEMINI_VOICE_NAME: z.string().min(1).default("Puck"),
   OPENAI_API_KEY: z.string().optional(),
+  MAX_INTERVIEW_DURATION_MINUTES: z.coerce.number().int().min(5).max(180).default(60),
+  RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().min(10).max(10000).default(120),
 });
 
 export type AppEnv = z.infer<typeof EnvSchema>;
