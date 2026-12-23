@@ -18,8 +18,8 @@
 | 04 | Database Design and Persistence | Completed | `4a64789` | Prisma schema, initial migration (`20261223130308_init`), repository layer, error mapping, real PostgreSQL integration tests |
 | 05 | Core Interview Engine | Completed | `29b0e11` | Pure deterministic state machine covering Q1–Q20, Round 1/2, follow-up limits, idempotency, pause/resume, skip protection, unit tests |
 | 06 | Express API and Backend Contracts | Completed | `111d4f6` | Shared Zod contracts (`packages/contracts`), versioned `/api/v1` REST modules (candidates, interviews, voice lifecycle, reports/transcript), ownership checks, mode-gated reports, live PostgreSQL Supertest suite |
-| 07 | Realtime Voice Integration | Completed | Pending commit | Gemini Live API ephemeral-token provider (`@google/genai` `authTokens.create` on `v1alpha`) + `MockVoiceProvider` + `BrowserVoiceClient` + `GET /api/v1/modules` + `ADR-004` |
-| 08 | Voice Agent and Interview Orchestration | In Progress / Next | — | — |
+| 07 | Realtime Voice Integration | Completed | `743ec18` | Gemini Live API ephemeral-token provider (`@google/genai` `authTokens.create` on `v1alpha`) + `MockVoiceProvider` + `BrowserVoiceClient` + `GET /api/v1/modules` + `ADR-004` |
+| 08 | Voice Agent and Interview Orchestration | Completed | Pending commit | Restricted Zod tool gate (`agent-tools`), prompt-injection-resistant context builder (no rubrics/future Qs), Gemini `functionDeclarations`, integration tests |
 | 09 | Frontend Interview Experience | Not Started | — | Depends on Phase 07/08 (or can be built against mock mode after confirming Phase 03 content) |
 | 10 | Evaluation Engine and Hiring Reports | Not Started | — | Needs Gemini vs OpenAI evaluation confirmation |
 | 11 | End-to-End Testing and Reliability | Not Started | — | — |

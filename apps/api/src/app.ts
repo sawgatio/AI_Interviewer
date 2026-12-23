@@ -15,6 +15,8 @@ import {
   TranscriptRepository,
 } from "./database/repositories/index.js";
 import { createErrorHandler, notFoundHandler } from "./middleware/error-handler.js";
+import { createAgentRouter } from "./modules/agent/agent.routes.js";
+import { AgentToolsService } from "./modules/agent/agent-tools.service.js";
 import { createModulesRouter } from "./modules/catalog/module.routes.js";
 import { createCandidateRouter } from "./modules/candidates/candidate.routes.js";
 import { CandidateService } from "./modules/candidates/candidate.service.js";
@@ -91,10 +93,12 @@ export function createApp({ env, logger = createLogger(env), prisma }: CreateApp
     );
     const voiceService = new VoiceSessionService(createVoiceProvider(env), sessionRepo);
     const reportService = new ReportService(sessionRepo, transcriptRepo, evaluationRepo);
+    const agentToolsService = new AgentToolsService(interviewService, sessionRepo, transcriptRepo);
 
     app.use("/api/v1/modules", createModulesRouter(prisma));
     app.use("/api/v1/candidates", createCandidateRouter(candidateService));
     app.use("/api/v1/interviews", createInterviewRouter(interviewService));
+    app.use("/api/v1/interviews", createAgentRouter(agentToolsService));
     app.use("/api/v1/interviews", createReportRouter(reportService));
     app.use("/api/v1/voice", createVoiceRouter(voiceService));
   }
