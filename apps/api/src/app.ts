@@ -1,19 +1,37 @@
 import { randomUUID } from "node:crypto";
+import type { PrismaClient } from "@prisma/client";
 import cors from "cors";
 import express, { type Express } from "express";
 import helmet from "helmet";
 import { pinoHttp } from "pino-http";
 import type { HealthResponse } from "@ai-interviewer/contracts";
 import type { AppEnv } from "./config/env.js";
+import { checkDatabaseConnection } from "./database/client.js";
+import {
+  CandidateRepository,
+  EvaluationRepository,
+  InterviewModuleRepository,
+  InterviewSessionRepository,
+  TranscriptRepository,
+} from "./database/repositories/index.js";
 import { createErrorHandler, notFoundHandler } from "./middleware/error-handler.js";
+import { createCandidateRouter } from "./modules/candidates/candidate.routes.js";
+import { CandidateService } from "./modules/candidates/candidate.service.js";
+import { createInterviewRouter } from "./modules/interviews/interview.routes.js";
+import { InterviewService } from "./modules/interviews/interview.service.js";
+import { createReportRouter } from "./modules/reports/report.routes.js";
+import { ReportService } from "./modules/reports/report.service.js";
+import { createVoiceRouter } from "./modules/voice/voice.routes.js";
+import { VoiceSessionService } from "./modules/voice/voice.service.js";
 import { createLogger, type AppLogger } from "./shared/logger.js";
 
 export interface CreateAppOptions {
   env: AppEnv;
   logger?: AppLogger;
+  prisma?: PrismaClient;
 }
 
-export function createApp({ env, logger = createLogger(env) }: CreateAppOptions): Express {
+export function createApp({ env, logger = createLogger(env), prisma }: CreateAppOptions): Express {
   const app = express();
 
   app.disable("x-powered-by");
@@ -35,16 +53,48 @@ export function createApp({ env, logger = createLogger(env) }: CreateAppOptions)
     }),
   );
 
-  app.get("/health", (_req, res) => {
+  const healthHandler: express.RequestHandler = async (_req, res) => {
+    const dbStatus = prisma
+      ? (await checkDatabaseConnection(prisma))
+        ? "connected"
+        : "disconnected"
+      : "skipped";
+
     const body: HealthResponse = {
-      status: "ok",
+      status: dbStatus === "disconnected" ? "degraded" : "ok",
       service: "ai-interviewer-api",
       mockMode: env.MOCK_MODE,
-      database: "skipped",
+      database: dbStatus,
       timestamp: new Date().toISOString(),
     };
-    res.status(200).json(body);
-  });
+    res.status(dbStatus === "disconnected" ? 503 : 200).json(body);
+  };
+
+  app.get("/health", healthHandler);
+  app.get("/api/v1/health", healthHandler);
+
+  if (prisma) {
+    const candidateRepo = new CandidateRepository(prisma);
+    const moduleRepo = new InterviewModuleRepository(prisma);
+    const sessionRepo = new InterviewSessionRepository(prisma);
+    const transcriptRepo = new TranscriptRepository(prisma);
+    const evaluationRepo = new EvaluationRepository(prisma);
+
+    const candidateService = new CandidateService(candidateRepo);
+    const interviewService = new InterviewService(
+      candidateRepo,
+      moduleRepo,
+      sessionRepo,
+      transcriptRepo,
+    );
+    const voiceService = new VoiceSessionService(env, sessionRepo);
+    const reportService = new ReportService(sessionRepo, transcriptRepo, evaluationRepo);
+
+    app.use("/api/v1/candidates", createCandidateRouter(candidateService));
+    app.use("/api/v1/interviews", createInterviewRouter(interviewService));
+    app.use("/api/v1/interviews", createReportRouter(reportService));
+    app.use("/api/v1/voice", createVoiceRouter(voiceService));
+  }
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));

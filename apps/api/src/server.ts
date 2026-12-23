@@ -1,10 +1,12 @@
 import { createApp } from "./app.js";
 import { loadEnv } from "./config/env.js";
+import { createPrismaClient } from "./database/client.js";
 import { createLogger } from "./shared/logger.js";
 
 const env = loadEnv();
 const logger = createLogger(env);
-const app = createApp({ env, logger });
+const prisma = env.DATABASE_URL ? createPrismaClient(env.DATABASE_URL) : undefined;
+const app = createApp({ env, logger, ...(prisma ? { prisma } : {}) });
 
 const server = app.listen(env.PORT, () => {
   logger.info(
@@ -13,18 +15,22 @@ const server = app.listen(env.PORT, () => {
       mockMode: env.MOCK_MODE,
       voiceProvider: env.VOICE_PROVIDER,
       evaluationProvider: env.EVALUATION_PROVIDER,
+      databaseConfigured: Boolean(prisma),
     },
     "API server started",
   );
 });
 
-function shutdown(signal: string) {
+async function shutdown(signal: string) {
   logger.info({ signal }, "Shutting down API server");
-  server.close(() => {
+  server.close(async () => {
+    if (prisma) {
+      await prisma.$disconnect();
+    }
     logger.info("API server closed cleanly");
     process.exit(0);
   });
 }
 
-process.on("SIGINT", () => shutdown("SIGINT"));
-process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => void shutdown("SIGINT"));
+process.on("SIGTERM", () => void shutdown("SIGTERM"));
