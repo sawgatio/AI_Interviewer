@@ -1,8 +1,8 @@
 # Implementation Status
 
 - **Project:** AI Backend Engineering Interviewer
-- **Current Phase:** Phase 02 — Foundation and Project Scaffolding (**Completed**)
-- **Next Phase:** Phase 04 (Database) — Phase 03 remains blocked until source HTML modules are supplied
+- **Current Phase:** Phase 04 — Database Design and Persistence (**Completed**)
+- **Next Phase:** Phase 05 — Core Interview Engine (Phase 03 remains blocked until source HTML modules are supplied)
 - **Last Updated:** 2026-12-23
 
 ---
@@ -13,10 +13,10 @@
 |---|---|---|---|---|
 | 00 | Project Audit and Environment Discovery | Completed | `8ec6558` | Workspace audited (empty directory, 0 HTML modules found); environment documented; Git initialized on `main` |
 | 01 | Product Requirements and Architecture | Completed | `79fa2a8` | Product requirements, system architecture, data flow, lifecycle state machine, ADRs 001–003, and roadmap documented |
-| 02 | Foundation and Project Scaffolding | Completed | Pending commit in Phase 02 finalization | Monorepo scaffold (`apps/web`, `apps/api`, `packages/*`), TS/ESLint/Prettier, Docker Compose Postgres (named volume on host port `5433`), `AGENTS.md`, `phase-checkpoint` skill, mock mode verified |
+| 02 | Foundation and Project Scaffolding | Completed | `90f431f` | Monorepo scaffold (`apps/web`, `apps/api`, `packages/*`), TS/ESLint/Prettier, Docker Compose Postgres (named volume on host port `5433`), `AGENTS.md`, `phase-checkpoint` skill, mock mode verified |
 | 03 | HTML Interview Module Migration | Blocked (needs source HTML) | — | No HTML interview modules currently exist in the workspace; no placeholder questions invented |
-| 04 | Database Design and Persistence | In Progress / Next | — | Proceeding autonomously per user instruction |
-| 05 | Core Interview Engine | Not Started | — | — |
+| 04 | Database Design and Persistence | Completed | Pending commit in Phase 04 finalization | Prisma schema, initial migration (`20261223130308_init`), repository layer, error mapping, real PostgreSQL integration tests |
+| 05 | Core Interview Engine | In Progress / Next | — | Proceeding autonomously per user instruction |
 | 06 | Express API and Backend Contracts | Not Started | — | — |
 | 07 | Realtime Voice Integration | Needs Provider Decision | — | User noted Gemini API key preference (playbook originally specified OpenAI Realtime WebRTC) |
 | 08 | Voice Agent and Interview Orchestration | Not Started | — | — |

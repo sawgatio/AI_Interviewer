@@ -1,0 +1,270 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ExperienceLevel {
+  JUNIOR
+  MID
+  SENIOR
+  STAFF
+}
+
+enum InterviewMode {
+  REALISTIC
+  PRACTICE
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum SessionStatus {
+  CREATED
+  READY
+  IN_PROGRESS
+  PAUSED
+  COMPLETED
+  ABANDONED
+  FAILED
+}
+
+enum QuestionAttemptStatus {
+  PENDING
+  ASKED
+  ANSWERING
+  FOLLOW_UP
+  EVALUATED
+  COMPLETED
+}
+
+enum TranscriptSpeaker {
+  INTERVIEWER
+  CANDIDATE
+  SYSTEM
+}
+
+enum TranscriptKind {
+  MAIN_QUESTION
+  ANSWER
+  FOLLOW_UP
+  FOLLOW_UP_ANSWER
+  SYSTEM_NOTE
+}
+
+enum ReportType {
+  ROUND_1
+  FINAL
+}
+
+enum HiringRecommendation {
+  STRONG_HIRE
+  HIRE
+  BORDERLINE
+  NOT_YET_READY
+}
+
+enum VoiceSessionStatus {
+  ACTIVE
+  CLOSED
+  FAILED
+}
+
+model CandidateProfile {
+  id                String             @id @default(uuid())
+  fullName          String
+  email             String?            @unique
+  currentRole       String?
+  yearsOfExperience Float              @default(0)
+  targetRole        String
+  experienceLevel   ExperienceLevel
+  techStack         String[]           @default([])
+  notes             String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  sessions          InterviewSession[]
+
+  @@index([experienceLevel])
+}
+
+model InterviewModule {
+  id             String                   @id @default(uuid())
+  slug           String                   @unique
+  title          String
+  description    String
+  sourceFile     String?
+  isActive       Boolean                  @default(true)
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+  questions      InterviewQuestion[]
+  sessionModules InterviewSessionModule[]
+}
+
+model InterviewQuestion {
+  id                   String                   @id @default(uuid())
+  externalKey          String                   @unique
+  moduleId             String
+  module               InterviewModule          @relation(fields: [moduleId], references: [id], onDelete: Restrict)
+  round                Int
+  defaultOrder         Int
+  topic                String
+  difficulty           Difficulty
+  candidatePrompt      String
+  context              String?
+  codeSnippet          String?
+  tags                 String[]                 @default([])
+  // Interviewer-only & evaluator-only fields: never return directly to candidate APIs.
+  followUpQuestions    Json
+  evaluationCriteria   Json
+  expectedSignals      Json
+  commonMisconceptions Json
+  createdAt            DateTime                 @default(now())
+  updatedAt            DateTime                 @updatedAt
+  attempts             SessionQuestionAttempt[]
+
+  @@index([moduleId, round])
+}
+
+model InterviewSession {
+  id                       String                   @id @default(uuid())
+  candidateId              String
+  candidate                CandidateProfile         @relation(fields: [candidateId], references: [id], onDelete: Restrict)
+  targetRole               String
+  experienceLevel          ExperienceLevel
+  mode                     InterviewMode
+  status                   SessionStatus            @default(CREATED)
+  currentRound             Int                      @default(1)
+  currentOrder             Int?
+  maxFollowUpsPerQuestion  Int                      @default(3)
+  transcriptConsentGranted Boolean                  @default(false)
+  round1CompletedAt        DateTime?
+  startedAt                DateTime?
+  pausedAt                 DateTime?
+  endedAt                  DateTime?
+  failureReason            String?
+  createdAt                DateTime                 @default(now())
+  updatedAt                DateTime                 @updatedAt
+  modules                  InterviewSessionModule[]
+  questionAttempts         SessionQuestionAttempt[]
+  transcriptEntries        TranscriptEntry[]
+  evaluations              QuestionEvaluation[]
+  reports                  InterviewReport[]
+  voiceSessions            VoiceSessionRecord[]
+
+  @@index([candidateId, createdAt])
+  @@index([status])
+}
+
+model InterviewSessionModule {
+  id        String           @id @default(uuid())
+  sessionId String
+  session   InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  moduleId  String
+  module    InterviewModule  @relation(fields: [moduleId], references: [id], onDelete: Restrict)
+  createdAt DateTime         @default(now())
+
+  @@unique([sessionId, moduleId])
+}
+
+model SessionQuestionAttempt {
+  id                String                @id @default(uuid())
+  sessionId         String
+  session           InterviewSession      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  questionId        String
+  question          InterviewQuestion     @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  round             Int
+  order             Int
+  status            QuestionAttemptStatus @default(PENDING)
+  followUpCount     Int                   @default(0)
+  askedAt           DateTime?
+  completedAt       DateTime?
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  transcriptEntries TranscriptEntry[]
+  evaluation        QuestionEvaluation?
+
+  @@unique([sessionId, order])
+  @@unique([sessionId, questionId])
+  @@index([sessionId, status])
+}
+
+model TranscriptEntry {
+  id             String                  @id @default(uuid())
+  sessionId      String
+  session        InterviewSession        @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  attemptId      String?
+  attempt        SessionQuestionAttempt? @relation(fields: [attemptId], references: [id], onDelete: SetNull)
+  speaker        TranscriptSpeaker
+  kind           TranscriptKind
+  content        String
+  sequenceNumber Int
+  idempotencyKey String?
+  createdAt      DateTime                @default(now())
+
+  @@unique([sessionId, sequenceNumber])
+  @@unique([sessionId, idempotencyKey])
+  @@index([sessionId, attemptId])
+}
+
+model QuestionEvaluation {
+  id                        String                 @id @default(uuid())
+  sessionId                 String
+  session                   InterviewSession       @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  attemptId                 String                 @unique
+  attempt                   SessionQuestionAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  score                     Float
+  conceptualScore           Float
+  technicalDepthScore       Float
+  practicalApplicationScore Float
+  problemSolvingScore       Float
+  communicationScore        Float
+  correctPoints             Json
+  incorrectPoints           Json
+  missingConcepts           Json
+  evidence                  Json
+  misconceptions            Json
+  hiringExpectation         String
+  confidence                Float
+  evaluatorModel            String
+  promptVersion             String
+  createdAt                 DateTime               @default(now())
+  updatedAt                 DateTime               @updatedAt
+
+  @@index([sessionId])
+}
+
+model InterviewReport {
+  id             String                @id @default(uuid())
+  sessionId      String
+  session        InterviewSession      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  type           ReportType
+  totalScore     Float
+  maxScore       Float
+  recommendation HiringRecommendation?
+  summaryJson    Json
+  evaluatorModel String
+  promptVersion  String
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@unique([sessionId, type])
+}
+
+model VoiceSessionRecord {
+  id                String             @id @default(uuid())
+  sessionId         String
+  session           InterviewSession   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  provider          String
+  status            VoiceSessionStatus @default(ACTIVE)
+  externalSessionId String?
+  createdAt         DateTime           @default(now())
+  closedAt          DateTime?
+
+  @@index([sessionId, status])
+}
