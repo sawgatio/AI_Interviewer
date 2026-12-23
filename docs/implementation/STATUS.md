@@ -1,8 +1,8 @@
 # Implementation Status
 
 - **Project:** AI Backend Engineering Interviewer
-- **Current Phase:** Phase 04 — Database Design and Persistence (**Completed**)
-- **Next Phase:** Phase 05 — Core Interview Engine (Phase 03 remains blocked until source HTML modules are supplied)
+- **Current Phase:** Phase 05 — Core Interview Engine (**Completed**)
+- **Next Phase:** Phase 06 — Express API and Backend Contracts (Phase 03 remains blocked until source HTML modules are supplied)
 - **Last Updated:** 2026-12-23
 
 ---
@@ -15,9 +15,9 @@
 | 01 | Product Requirements and Architecture | Completed | `79fa2a8` | Product requirements, system architecture, data flow, lifecycle state machine, ADRs 001–003, and roadmap documented |
 | 02 | Foundation and Project Scaffolding | Completed | `90f431f` | Monorepo scaffold (`apps/web`, `apps/api`, `packages/*`), TS/ESLint/Prettier, Docker Compose Postgres (named volume on host port `5433`), `AGENTS.md`, `phase-checkpoint` skill, mock mode verified |
 | 03 | HTML Interview Module Migration | Blocked (needs source HTML) | — | No HTML interview modules currently exist in the workspace; no placeholder questions invented |
-| 04 | Database Design and Persistence | Completed | Pending commit in Phase 04 finalization | Prisma schema, initial migration (`20261223130308_init`), repository layer, error mapping, real PostgreSQL integration tests |
-| 05 | Core Interview Engine | In Progress / Next | — | Proceeding autonomously per user instruction |
-| 06 | Express API and Backend Contracts | Not Started | — | — |
+| 04 | Database Design and Persistence | Completed | `4a64789` | Prisma schema, initial migration (`20261223130308_init`), repository layer, error mapping, real PostgreSQL integration tests |
+| 05 | Core Interview Engine | Completed | Pending commit in Phase 05 finalization | Pure deterministic state machine covering Q1–Q20, Round 1/2, follow-up limits, idempotency, pause/resume, skip protection, unit tests (0 OpenAI/DB deps) |
+| 06 | Express API and Backend Contracts | In Progress / Next | — | Proceeding autonomously per user instruction |
 | 07 | Realtime Voice Integration | Needs Provider Decision | — | User noted Gemini API key preference (playbook originally specified OpenAI Realtime WebRTC) |
 | 08 | Voice Agent and Interview Orchestration | Not Started | — | — |
 | 09 | Frontend Interview Experience | Not Started | — | — |
