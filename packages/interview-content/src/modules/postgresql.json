@@ -1,0 +1,102 @@
+{
+  "slug": "postgresql",
+  "title": "PostgreSQL & Data Modeling",
+  "description": "Indexes, query planning, transactions, isolation levels, and locking.",
+  "questions": [
+    {
+      "id": "pg-01",
+      "moduleSlug": "postgresql",
+      "round": 1,
+      "order": 7,
+      "topic": "B-Tree Composite Indexes & Query Planning",
+      "difficulty": "MEDIUM",
+      "candidatePrompt": "A table has a composite index on (tenant_id, status, created_at). Which queries can efficiently use this index, and how would you verify with EXPLAIN ANALYZE?",
+      "followUpQuestions": [
+        "What happens to queries filtering only by status?",
+        "Why might PostgreSQL still pick a Sequential Scan even when an index exists?"
+      ],
+      "evaluationCriteria": {
+        "conceptualUnderstanding": [
+          "Explains leftmost-prefix ordering of B-tree composite indexes"
+        ],
+        "technicalDepth": [
+          "Interprets EXPLAIN (ANALYZE, BUFFERS): Index Scan, Seq Scan, rows vs actual rows, cost"
+        ],
+        "practicalApplication": ["Places equality filters before range filters"],
+        "problemSolving": ["Recognizes low selectivity or small table size favors Seq Scan"],
+        "communication": ["Clear concrete query examples"]
+      },
+      "expectedSignals": [
+        "Equality columns before range column",
+        "Leading column matters for standard B-tree lookups",
+        "Use EXPLAIN ANALYZE to compare planned vs actual rows and I/O"
+      ],
+      "commonMisconceptions": ["Thinking adding an index on every column always speeds up queries"],
+      "tags": ["postgresql", "indexing", "explain"]
+    },
+    {
+      "id": "pg-02",
+      "moduleSlug": "postgresql",
+      "round": 1,
+      "order": 8,
+      "topic": "Transactions, MVCC & Isolation Levels",
+      "difficulty": "MEDIUM",
+      "candidatePrompt": "Two concurrent requests try to withdraw $80 from a bank account with balance $100 under PostgreSQL's default READ COMMITTED isolation. Explain the race condition and how to prevent it.",
+      "followUpQuestions": [
+        "Compare SELECT ... FOR UPDATE, atomic conditional UPDATE, and SERIALIZABLE isolation.",
+        "What retry logic is needed when using SERIALIZABLE?"
+      ],
+      "evaluationCriteria": {
+        "conceptualUnderstanding": [
+          "Identifies classic lost-update / write-skew race under READ COMMITTED"
+        ],
+        "technicalDepth": ["Explains MVCC snapshot visibility and row-level locking"],
+        "practicalApplication": [
+          "Prefers atomic conditional UPDATE (WHERE balance >= amount) or FOR UPDATE inside transaction"
+        ],
+        "problemSolving": ["Discusses deadlocks and serialization failure retries (40001)"],
+        "communication": ["Traces interleaving timeline clearly"]
+      },
+      "expectedSignals": [
+        "Both transactions read balance 100 before either commits",
+        "Atomic UPDATE or SELECT FOR UPDATE prevents double-spend",
+        "SERIALIZABLE requires retry handling for serialization errors"
+      ],
+      "commonMisconceptions": [
+        "Assuming wrapping read-then-write in BEGIN/COMMIT alone prevents race conditions"
+      ],
+      "tags": ["postgresql", "transactions", "mvcc"]
+    },
+    {
+      "id": "pg-03",
+      "moduleSlug": "postgresql",
+      "round": 2,
+      "order": 14,
+      "topic": "Zero-Downtime Schema Migrations",
+      "difficulty": "HARD",
+      "candidatePrompt": "How do you safely rename a heavily queried column and add a NOT NULL constraint on a 200-million-row PostgreSQL table with zero downtime?",
+      "followUpQuestions": [
+        "Why does ALTER TABLE ... ADD CONSTRAINT ... NOT NULL cause long lock waits on large tables?",
+        "How does the expand-and-contract pattern apply here?"
+      ],
+      "evaluationCriteria": {
+        "conceptualUnderstanding": ["Understands ACCESS EXCLUSIVE locks and table rewrites"],
+        "technicalDepth": [
+          "Explains NOT VALID check constraints + VALIDATE CONSTRAINT and CREATE INDEX CONCURRENTLY"
+        ],
+        "practicalApplication": ["Outlines multi-step expand-and-contract deploy sequence"],
+        "problemSolving": ["Includes lock_timeout safeguards and dual-write backfill strategy"],
+        "communication": ["Clear step-by-step rollout plan"]
+      },
+      "expectedSignals": [
+        "Expand-and-contract: add column -> dual write -> backfill in batches -> switch reads -> drop old",
+        "Use CHECK ... NOT VALID then VALIDATE CONSTRAINT",
+        "Set lock_timeout so migrations fail fast instead of blocking traffic"
+      ],
+      "commonMisconceptions": [
+        "Running a single destructive rename/migration during active traffic"
+      ],
+      "tags": ["postgresql", "migrations", "zero-downtime"]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "slug": "system-design",
+  "title": "Backend System Design & Scalability",
+  "description": "End-to-end architecture, state durability, latency budgets, and failure recovery.",
+  "questions": [
+    {
+      "id": "sys-01",
+      "moduleSlug": "system-design",
+      "round": 2,
+      "order": 19,
+      "topic": "Designing a Rate Limiter",
+      "difficulty": "HARD",
+      "candidatePrompt": "Design an API rate limiter for a multi-instance Express backend that protects expensive AI endpoints while minimizing latency and avoiding false rejections.",
+      "followUpQuestions": [
+        "Compare fixed window, sliding window log, and token bucket algorithms.",
+        "How should the limiter behave if the shared counter store becomes temporarily unavailable?"
+      ],
+      "evaluationCriteria": {
+        "conceptualUnderstanding": ["Covers algorithm trade-offs (bursts, memory, accuracy)"],
+        "technicalDepth": [
+          "Discusses distributed atomicity (e.g., atomic increment/Lua script) and per-user/IP/route keys"
+        ],
+        "practicalApplication": [
+          "Returns HTTP 429 with Retry-After header and configurable budgets"
+        ],
+        "problemSolving": ["Addresses fail-open vs fail-closed trade-off for costly endpoints"],
+        "communication": ["Clarifies requirements and states explicit assumptions"]
+      },
+      "expectedSignals": [
+        "Token bucket or sliding window avoids fixed-window boundary spikes",
+        "Shared store needed once running multiple API instances",
+        "Explicit fail-open vs fail-closed decision for AI cost endpoints"
+      ],
+      "commonMisconceptions": [
+        "Using per-process in-memory maps while expecting global limits across containers"
+      ],
+      "tags": ["system-design", "rate-limiting", "scalability"]
+    },
+    {
+      "id": "sys-02",
+      "moduleSlug": "system-design",
+      "round": 2,
+      "order": 20,
+      "topic": "End-to-End Voice Interview Platform Architecture",
+      "difficulty": "HARD",
+      "candidatePrompt": "Walk through how you would architect a voice-based technical interviewing platform so that a 45-minute interview survives browser refreshes, backend restarts, and temporary LLM evaluation outages without losing progress or leaking scores.",
+      "followUpQuestions": [
+        "Why separate the real-time voice agent from the answer evaluation service?",
+        "What operational limits and observability signals would you add before launching to real users?"
+      ],
+      "evaluationCriteria": {
+        "conceptualUnderstanding": [
+          "Cleanly separates media transport, state machine, persistence, and evaluation"
+        ],
+        "technicalDepth": [
+          "PostgreSQL source of truth, transactional transitions, idempotency keys, retryable evaluation"
+        ],
+        "practicalApplication": [
+          "Mode-gated API responses, consent controls, no raw audio stored by default"
+        ],
+        "problemSolving": ["Plans graceful recovery for reconnects and provider failures"],
+        "communication": ["Cohesive end-to-end architectural walkthrough"]
+      },
+      "expectedSignals": [
+        "Authoritative state in DB rather than process memory",
+        "Decoupled evaluation service protects rubrics and isolates failures",
+        "Correlation IDs, duration/follow-up caps, and privacy controls"
+      ],
+      "commonMisconceptions": [
+        "Putting the entire interview state machine solely inside the LLM prompt"
+      ],
+      "tags": ["system-design", "architecture", "reliability"]
+    }
+  ]
+}

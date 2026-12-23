@@ -1,0 +1,71 @@
+{
+  "slug": "security",
+  "title": "Backend Security & Data Protection",
+  "description": "Authentication/authorization, secrets management, injection prevention, and API hardening.",
+  "questions": [
+    {
+      "id": "sec-01",
+      "moduleSlug": "security",
+      "round": 1,
+      "order": 10,
+      "topic": "Authorization & Broken Object Level Access (IDOR)",
+      "difficulty": "EASY",
+      "candidatePrompt": "An API endpoint GET /api/v1/interviews/:id validates the caller's login token, then queries the database by ID and returns the record. What security vulnerability exists and how do you fix it cleanly?",
+      "followUpQuestions": [
+        "How does returning 403 vs 404 affect information disclosure?",
+        "How would you prevent developers from forgetting ownership checks across dozens of routes?"
+      ],
+      "evaluationCriteria": {
+        "conceptualUnderstanding": [
+          "Distinguishes authentication (who) from authorization (allowed to access)"
+        ],
+        "technicalDepth": ["Identifies IDOR / Broken Object Level Authorization (BOLA)"],
+        "practicalApplication": ["Scopes repository/service queries by owner/tenant ID"],
+        "problemSolving": ["Suggests centralized policy helpers or automated authorization tests"],
+        "communication": ["Clear exploit scenario and remediation"]
+      },
+      "expectedSignals": [
+        "Token validity alone does not prove record ownership",
+        "Check ownership in service/repository query",
+        "Add negative authorization tests"
+      ],
+      "commonMisconceptions": ["Relying on UUID unguessability as a replacement for authorization"],
+      "tags": ["security", "authorization", "idor"]
+    },
+    {
+      "id": "sec-02",
+      "moduleSlug": "security",
+      "round": 2,
+      "order": 18,
+      "topic": "Protecting AI API Keys & Prompt Injection",
+      "difficulty": "MEDIUM",
+      "candidatePrompt": "In a browser-based AI interviewing platform, how do you protect permanent LLM API keys while allowing real-time browser audio, and how do you defend against prompt injection from a candidate?",
+      "followUpQuestions": [
+        "Why must private evaluation rubrics stay outside the live voice agent prompt?",
+        "What should never be delegated directly to an LLM tool call?"
+      ],
+      "evaluationCriteria": {
+        "conceptualUnderstanding": [
+          "Separates client untrusted boundary from backend trusted boundary"
+        ],
+        "technicalDepth": [
+          "Uses backend-minted short-lived ephemeral tokens; never exposes permanent keys"
+        ],
+        "practicalApplication": [
+          "Enforces backend-owned state machine, strict Zod tool validation, and rubric isolation"
+        ],
+        "problemSolving": ["Treats candidate speech/text as untrusted input with defense-in-depth"],
+        "communication": ["Covers credential flow, tool gating, and privacy"]
+      },
+      "expectedSignals": [
+        "Permanent key stays strictly server-side",
+        "Short-lived ephemeral token minted per authorized session",
+        "Backend validates every tool call and owns state transitions"
+      ],
+      "commonMisconceptions": [
+        "Relying purely on system prompt instructions to prevent skipping or cheating"
+      ],
+      "tags": ["security", "ai", "secrets"]
+    }
+  ]
+}

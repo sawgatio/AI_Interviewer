@@ -1,0 +1,67 @@
+{
+  "slug": "concurrency",
+  "title": "Concurrency & Distributed Reliability",
+  "description": "Race conditions, outbox pattern, retries, backoff, and graceful degradation.",
+  "questions": [
+    {
+      "id": "conc-01",
+      "moduleSlug": "concurrency",
+      "round": 2,
+      "order": 16,
+      "topic": "Transactional Outbox & Dual-Write Problem",
+      "difficulty": "HARD",
+      "candidatePrompt": "After committing a new order to PostgreSQL, your service publishes an OrderCreated event to a message broker. What fails if the process crashes between the DB commit and the publish, and how do you solve it reliably?",
+      "followUpQuestions": [
+        "Why must consumers still be idempotent when using the outbox pattern?",
+        "How does polling the outbox compare with CDC (Change Data Capture)?"
+      ],
+      "evaluationCriteria": {
+        "conceptualUnderstanding": ["Clearly articulates the dual-write consistency gap"],
+        "technicalDepth": [
+          "Explains atomic transactional outbox table written in the same DB transaction"
+        ],
+        "practicalApplication": ["Recognizes at-least-once delivery implies idempotent consumers"],
+        "problemSolving": ["Compares worker polling vs CDC trade-offs"],
+        "communication": ["Clear failure timeline and solution"]
+      },
+      "expectedSignals": [
+        "No distributed 2PC between Postgres and broker in typical backends",
+        "Write domain row + outbox row in one Postgres transaction",
+        "Background relay publishes at-least-once; consumers deduplicate"
+      ],
+      "commonMisconceptions": ["Publishing the event inside the DB transaction before commit"],
+      "tags": ["concurrency", "distributed-systems", "outbox"]
+    },
+    {
+      "id": "conc-02",
+      "moduleSlug": "concurrency",
+      "round": 2,
+      "order": 17,
+      "topic": "Retries, Exponential Backoff & Circuit Breakers",
+      "difficulty": "MEDIUM",
+      "candidatePrompt": "An external webhook provider begins returning 503 errors with 10-second timeouts. Explain how naive retries amplify the outage and how you would protect your backend.",
+      "followUpQuestions": [
+        "Why is jitter essential alongside exponential backoff?",
+        "When should you NOT retry a failed HTTP call?"
+      ],
+      "evaluationCriteria": {
+        "conceptualUnderstanding": ["Explains retry storms and thread/socket exhaustion"],
+        "technicalDepth": [
+          "Combines bounded retries, exponential backoff with jitter, timeouts, and circuit breaker states"
+        ],
+        "practicalApplication": [
+          "Distinguishes transient 429/503 from non-retryable 4xx validation errors"
+        ],
+        "problemSolving": ["Considers retry budgets and dead-letter queues for async jobs"],
+        "communication": ["Clear cause-and-effect reasoning"]
+      },
+      "expectedSignals": [
+        "Jitter prevents synchronized retry waves",
+        "Short timeouts prevent connection pool exhaustion",
+        "Only retry idempotent or safely keyed operations"
+      ],
+      "commonMisconceptions": ["Retrying every non-200 status immediately in a tight loop"],
+      "tags": ["concurrency", "resilience", "retries"]
+    }
+  ]
+}

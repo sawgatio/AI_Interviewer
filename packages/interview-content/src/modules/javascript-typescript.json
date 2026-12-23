@@ -1,0 +1,102 @@
+{
+  "slug": "javascript-typescript",
+  "title": "JavaScript & TypeScript Fundamentals",
+  "description": "Type safety, runtime validation, closures, async error handling, and memory leaks.",
+  "questions": [
+    {
+      "id": "jsts-01",
+      "moduleSlug": "javascript-typescript",
+      "round": 1,
+      "order": 3,
+      "topic": "Compile-Time Types vs Runtime Validation",
+      "difficulty": "EASY",
+      "candidatePrompt": "Why aren't TypeScript interfaces alone sufficient to validate incoming HTTP request payloads in an Express backend?",
+      "followUpQuestions": [
+        "What bugs happen when using 'as SomeType' on req.body?",
+        "How do Zod schemas help keep compile-time and runtime types in sync?"
+      ],
+      "evaluationCriteria": {
+        "conceptualUnderstanding": ["Explains TypeScript type erasure at runtime"],
+        "technicalDepth": ["Contrasts static checking with boundary parsing"],
+        "practicalApplication": [
+          "Uses schema validation libraries like Zod to derive static types"
+        ],
+        "problemSolving": ["Addresses security and data integrity risks of unvalidated inputs"],
+        "communication": ["Gives a crisp concrete example"]
+      },
+      "expectedSignals": [
+        "Types are erased during transpilation to JavaScript",
+        "Type assertions bypass safety checks without validating data",
+        "Schema-driven inference ensures single source of truth"
+      ],
+      "commonMisconceptions": ["Thinking strict mode validates JSON bodies at runtime"],
+      "tags": ["typescript", "validation", "zod"]
+    },
+    {
+      "id": "jsts-02",
+      "moduleSlug": "javascript-typescript",
+      "round": 1,
+      "order": 4,
+      "topic": "Async Error Handling & Promise Combinators",
+      "difficulty": "MEDIUM",
+      "candidatePrompt": "Compare Promise.all, Promise.allSettled, and Promise.race when fetching data from three downstream microservices, and explain how unhandled rejections behave in modern Node.js.",
+      "followUpQuestions": [
+        "If one Promise in Promise.all rejects, are the other two HTTP requests cancelled?",
+        "How would you enforce per-request timeouts on downstream calls?"
+      ],
+      "evaluationCriteria": {
+        "conceptualUnderstanding": [
+          "Correctly distinguishes fail-fast vs partial-success semantics"
+        ],
+        "technicalDepth": [
+          "Explains AbortController cancellation and modern Node unhandledRejection crash behavior"
+        ],
+        "practicalApplication": [
+          "Applies appropriate combinator for critical vs optional dependencies"
+        ],
+        "problemSolving": ["Avoids leaking background promises after timeout"],
+        "communication": ["Clear trade-off comparison"]
+      },
+      "expectedSignals": [
+        "Promise.all fails fast without cancelling sibling work",
+        "Promise.allSettled returns fulfilled/rejected status per call",
+        "AbortController cancels underlying fetch/requests"
+      ],
+      "commonMisconceptions": [
+        "Thinking Promise.all rolls back or cancels pending promises on error"
+      ],
+      "tags": ["javascript", "promises", "error-handling"]
+    },
+    {
+      "id": "jsts-03",
+      "moduleSlug": "javascript-typescript",
+      "round": 2,
+      "order": 12,
+      "topic": "Memory Leaks & Closures",
+      "difficulty": "HARD",
+      "candidatePrompt": "Your production Node.js API grows steadily in heap memory by ~50 MB per hour and eventually crashes with OOM. Describe how you would find the leak and name three common causes in TypeScript backends.",
+      "followUpQuestions": [
+        "How do you differentiate a legitimate cache growth from a memory leak in a heap snapshot?",
+        "When is a WeakMap appropriate versus a bounded LRU cache?"
+      ],
+      "evaluationCriteria": {
+        "conceptualUnderstanding": ["Explains reachability and garbage collection roots"],
+        "technicalDepth": ["Describes heap snapshots, allocation timelines, and retained size"],
+        "practicalApplication": [
+          "Names real leaks: unbounded Maps, forgotten event listeners, closures retaining large buffers, timers"
+        ],
+        "problemSolving": [
+          "Proposes structured reproduction and comparison across multiple snapshots"
+        ],
+        "communication": ["Methodical debugging narrative"]
+      },
+      "expectedSignals": [
+        "Compare heap snapshots over time for growing retainers",
+        "Unbounded in-memory caches, lingering EventEmitter listeners, unclosed timers",
+        "Use bounded LRU caches or external storage"
+      ],
+      "commonMisconceptions": ["Blaming V8 GC for not freeing reachable references"],
+      "tags": ["javascript", "memory", "debugging"]
+    }
+  ]
+}

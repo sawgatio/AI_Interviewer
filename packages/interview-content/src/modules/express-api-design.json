@@ -1,0 +1,102 @@
+{
+  "slug": "express-api-design",
+  "title": "Express & REST API Design",
+  "description": "Idempotency, pagination, error contracts, Express 5 middleware, and versioning.",
+  "questions": [
+    {
+      "id": "api-01",
+      "moduleSlug": "express-api-design",
+      "round": 1,
+      "order": 5,
+      "topic": "Idempotency & Safe Retries",
+      "difficulty": "MEDIUM",
+      "candidatePrompt": "How would you design a POST /payments endpoint so client retries after network timeouts never charge a customer twice?",
+      "followUpQuestions": [
+        "What should happen if the same idempotency key is reused with a different request payload?",
+        "How do you handle two identical requests arriving at the exact same millisecond?"
+      ],
+      "evaluationCriteria": {
+        "conceptualUnderstanding": ["Explains why POST is not naturally idempotent"],
+        "technicalDepth": [
+          "Uses client-supplied idempotency key backed by unique DB constraint and transaction"
+        ],
+        "practicalApplication": [
+          "Stores payload hash and cached response; returns conflict on mismatched payload"
+        ],
+        "problemSolving": ["Addresses concurrent race conditions and TTL cleanup"],
+        "communication": ["Covers happy path, retry path, and edge cases"]
+      },
+      "expectedSignals": [
+        "Client sends Idempotency-Key header",
+        "Database unique constraint prevents duplicate execution",
+        "Reject key reuse with different request body (409/422)"
+      ],
+      "commonMisconceptions": [
+        "Relying only on an in-memory Set or check-then-insert without unique constraint"
+      ],
+      "tags": ["api", "idempotency", "payments"]
+    },
+    {
+      "id": "api-02",
+      "moduleSlug": "express-api-design",
+      "round": 1,
+      "order": 6,
+      "topic": "Pagination & Large Collection Endpoints",
+      "difficulty": "MEDIUM",
+      "candidatePrompt": "Compare offset pagination with cursor-based pagination for an activity feed endpoint with 50 million rows.",
+      "followUpQuestions": [
+        "What indexing is required for reliable keyset pagination when timestamps collide?",
+        "When is offset pagination still acceptable?"
+      ],
+      "evaluationCriteria": {
+        "conceptualUnderstanding": [
+          "Explains offset scan cost and duplicate/skipped items under concurrent writes"
+        ],
+        "technicalDepth": ["Describes composite cursor (createdAt, id) with matching B-tree index"],
+        "practicalApplication": ["Uses cursor pagination for feeds and infinite scroll"],
+        "problemSolving": ["Handles tie-breaking and opaque cursor encoding"],
+        "communication": ["Clear pros/cons summary"]
+      },
+      "expectedSignals": [
+        "Deep OFFSET scans and discards rows",
+        "Cursor/keyset pagination uses indexed WHERE comparison",
+        "Tie-breaker column (e.g., id) prevents dropped rows"
+      ],
+      "commonMisconceptions": ["Using timestamp alone as a unique cursor"],
+      "tags": ["api", "pagination", "databases"]
+    },
+    {
+      "id": "api-03",
+      "moduleSlug": "express-api-design",
+      "round": 2,
+      "order": 13,
+      "topic": "API Error Handling & Observability",
+      "difficulty": "MEDIUM",
+      "candidatePrompt": "Design a centralized error-handling strategy for an Express 5 API that separates expected domain errors from unexpected failures without leaking sensitive internals.",
+      "followUpQuestions": [
+        "How does Express 5 handle rejected Promises from async route handlers differently from Express 4?",
+        "What metadata should be included in logs versus the HTTP response body?"
+      ],
+      "evaluationCriteria": {
+        "conceptualUnderstanding": [
+          "Separates operational/domain errors from programmer/system bugs"
+        ],
+        "technicalDepth": [
+          "Knows Express 5 automatically forwards async rejections to error middleware"
+        ],
+        "practicalApplication": [
+          "Uses typed error classes, consistent error envelope, and correlation/request IDs"
+        ],
+        "problemSolving": ["Avoids leaking stack traces, SQL queries, or secrets in responses"],
+        "communication": ["Connects HTTP contract to debugging ergonomics"]
+      },
+      "expectedSignals": [
+        "Typed AppError hierarchy with status code and stable error code",
+        "Correlation/requestId connects client error to server logs",
+        "Sanitized 500 messages in responses"
+      ],
+      "commonMisconceptions": ["Returning raw err.message or stack trace directly to clients"],
+      "tags": ["express", "errors", "observability"]
+    }
+  ]
+}

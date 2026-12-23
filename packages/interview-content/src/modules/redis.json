@@ -1,0 +1,67 @@
+{
+  "slug": "redis",
+  "title": "Redis & Caching Strategies",
+  "description": "Cache-aside patterns, stampedes, invalidation, TTLs, and distributed coordination.",
+  "questions": [
+    {
+      "id": "redis-01",
+      "moduleSlug": "redis",
+      "round": 1,
+      "order": 9,
+      "topic": "Cache-Aside & Cache Stampede",
+      "difficulty": "MEDIUM",
+      "candidatePrompt": "A hot product page cached in Redis expires and 10,000 concurrent requests suddenly hit PostgreSQL at once. Explain what happens and how you prevent this thundering herd.",
+      "followUpQuestions": [
+        "What is the trade-off between cache invalidation on write versus TTL expiration?",
+        "How does stale-while-revalidate reduce tail latency?"
+      ],
+      "evaluationCriteria": {
+        "conceptualUnderstanding": ["Explains cache-aside flow and stampede failure mode"],
+        "technicalDepth": [
+          "Proposes request coalescing/single-flight, jittered TTLs, or lock with fallback"
+        ],
+        "practicalApplication": ["Considers stale reads vs DB overload during outage"],
+        "problemSolving": ["Mentions negative caching for missing keys to avoid cache penetration"],
+        "communication": ["Structured mitigation strategy"]
+      },
+      "expectedSignals": [
+        "TTL jitter spreads expirations",
+        "Single-flight/mutex lets one caller rebuild cache",
+        "Graceful stale serving or pre-warming hot keys"
+      ],
+      "commonMisconceptions": ["Setting identical long TTLs everywhere and ignoring invalidation"],
+      "tags": ["redis", "caching", "reliability"]
+    },
+    {
+      "id": "redis-02",
+      "moduleSlug": "redis",
+      "round": 2,
+      "order": 15,
+      "topic": "Redis as Cache vs Primary Source of Truth",
+      "difficulty": "MEDIUM",
+      "candidatePrompt": "When should you NOT store application state exclusively in Redis, and what trade-offs exist between Redis persistence modes (RDB vs AOF)?",
+      "followUpQuestions": [
+        "What happens to application correctness if Redis evicts a key under maxmemory policy?",
+        "Why do distributed locks in Redis require careful fencing or lease handling?"
+      ],
+      "evaluationCriteria": {
+        "conceptualUnderstanding": ["Distinguishes ephemeral acceleration from durable ACID truth"],
+        "technicalDepth": ["Explains RDB snapshots vs AOF append-only logs and eviction policies"],
+        "practicalApplication": [
+          "Keeps authoritative state in PostgreSQL when losing data is unacceptable"
+        ],
+        "problemSolving": ["Discusses replication lag and lock-expiry hazards"],
+        "communication": ["Pragmatic engineering trade-offs"]
+      },
+      "expectedSignals": [
+        "PostgreSQL remains primary source of truth for transactional records",
+        "AOF trades write overhead for finer durability than RDB",
+        "Memory eviction policies can silently drop keys"
+      ],
+      "commonMisconceptions": [
+        "Assuming Redis SET NX EX alone guarantees strict mutual exclusion across GC pauses"
+      ],
+      "tags": ["redis", "persistence", "architecture"]
+    }
+  ]
+}

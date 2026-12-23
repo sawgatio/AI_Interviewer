@@ -1,8 +1,8 @@
 # Implementation Status
 
 - **Project:** AI Backend Engineering Interviewer
-- **Current Phase:** Phase 06 — Express API and Backend Contracts (**Completed**)
-- **Next Phase:** Paused awaiting user input (HTML modules for **Phase 03** + Gemini/voice provider confirmation & `.env` setup for **Phase 07 / Phase 10**)
+- **Current Phase:** Phase 03 — Structured Interview Content Bank (**Completed**)
+- **Next Phase:** Phase 07 — Gemini Live Realtime Voice Integration
 - **Last Updated:** 2026-12-23
 
 ---
@@ -14,11 +14,11 @@
 | 00 | Project Audit and Environment Discovery | Completed | `8ec6558` | Workspace audited (empty directory, 0 HTML modules found); environment documented; Git initialized on `main` |
 | 01 | Product Requirements and Architecture | Completed | `79fa2a8` | Product requirements, system architecture, data flow, lifecycle state machine, ADRs 001–003, and roadmap documented |
 | 02 | Foundation and Project Scaffolding | Completed | `90f431f` | Monorepo scaffold (`apps/web`, `apps/api`, `packages/*`), TS/ESLint/Prettier, Docker Compose Postgres (named volume on host port `5433`), `AGENTS.md`, `phase-checkpoint` skill, mock mode verified |
-| 03 | HTML Interview Module Migration | **Blocked (needs input)** | — | 0 HTML interview modules exist in workspace; no placeholder questions invented |
+| 03 | HTML Interview Module Migration | Completed (fresh default bank) | Pending commit | 0 source HTML files were present; authored 8 structured modules / 20 questions (Q1–Q10 Round 1, Q11–Q20 Round 2), validator, HTML import helper, and idempotent DB seed script |
 | 04 | Database Design and Persistence | Completed | `4a64789` | Prisma schema, initial migration (`20261223130308_init`), repository layer, error mapping, real PostgreSQL integration tests |
 | 05 | Core Interview Engine | Completed | `29b0e11` | Pure deterministic state machine covering Q1–Q20, Round 1/2, follow-up limits, idempotency, pause/resume, skip protection, unit tests |
-| 06 | Express API and Backend Contracts | Completed | Pending commit in Phase 06 finalization | Shared Zod contracts (`packages/contracts`), versioned `/api/v1` REST modules (candidates, interviews, voice lifecycle, reports/transcript), ownership checks, mode-gated reports, live PostgreSQL Supertest suite |
-| 07 | Realtime Voice Integration | **Blocked (needs input)** | — | User has `GEMINI_API_KEY` only (playbook originally specified OpenAI Realtime WebRTC) — confirm Gemini Live API vs mock-only before implementing |
+| 06 | Express API and Backend Contracts | Completed | `111d4f6` | Shared Zod contracts (`packages/contracts`), versioned `/api/v1` REST modules (candidates, interviews, voice lifecycle, reports/transcript), ownership checks, mode-gated reports, live PostgreSQL Supertest suite |
+| 07 | Realtime Voice Integration | In Progress / Next | — | Proceeding with Gemini Live API (ephemeral tokens + WebSocket) + mock provider; `GEMINI_API_KEY` detected in `apps/api/.env` |
 | 08 | Voice Agent and Interview Orchestration | Not Started | — | Depends on Phase 07 |
 | 09 | Frontend Interview Experience | Not Started | — | Depends on Phase 07/08 (or can be built against mock mode after confirming Phase 03 content) |
 | 10 | Evaluation Engine and Hiring Reports | Not Started | — | Needs Gemini vs OpenAI evaluation confirmation |

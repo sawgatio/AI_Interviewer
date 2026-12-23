@@ -1,0 +1,109 @@
+{
+  "slug": "node-runtime",
+  "title": "Node.js Runtime & Event Loop",
+  "description": "Asynchronous execution, event loop phases, libuv thread pool, streams, and backpressure.",
+  "questions": [
+    {
+      "id": "node-01",
+      "moduleSlug": "node-runtime",
+      "round": 1,
+      "order": 1,
+      "topic": "Event Loop & Microtask Queues",
+      "difficulty": "MEDIUM",
+      "candidatePrompt": "Explain how the Node.js event loop schedules setTimeout, setImmediate, Promise.then, and process.nextTick when executing inside an I/O callback.",
+      "context": "Focus on ordering guarantees and starvation risks in production API servers.",
+      "followUpQuestions": [
+        "What happens if a recursive process.nextTick loop runs inside an HTTP request handler?",
+        "How does libuv relate to the V8 microtask queue?"
+      ],
+      "evaluationCriteria": {
+        "conceptualUnderstanding": ["Distinguishes macrotask phases from microtask queues"],
+        "technicalDepth": [
+          "Correctly orders process.nextTick before Promise microtasks and explains check vs timers phase"
+        ],
+        "practicalApplication": ["Identifies event-loop starvation risk in latency-sensitive APIs"],
+        "problemSolving": ["Suggests yielding strategies such as setImmediate or worker threads"],
+        "communication": ["Explains execution order clearly and concisely"]
+      },
+      "expectedSignals": [
+        "process.nextTick runs before Promise.then microtasks",
+        "Inside an I/O callback setImmediate executes before setTimeout(0)",
+        "Recursive nextTick starves I/O polling"
+      ],
+      "commonMisconceptions": [
+        "Believing Node.js executes JS callbacks in parallel threads",
+        "Confusing setTimeout(0) with immediate execution"
+      ],
+      "tags": ["node", "event-loop", "async"]
+    },
+    {
+      "id": "node-02",
+      "moduleSlug": "node-runtime",
+      "round": 1,
+      "order": 2,
+      "topic": "Streams & Backpressure",
+      "difficulty": "MEDIUM",
+      "candidatePrompt": "You need to export a 5 GB CSV from PostgreSQL over an Express HTTP response without crashing Node.js memory. How would you implement this and handle slow clients?",
+      "codeSnippet": "app.get('/export', async (req, res) => {\n  const rows = await db.query('SELECT * FROM events');\n  res.send(toCsv(rows));\n});",
+      "followUpQuestions": [
+        "What happens internally when writable.write() returns false?",
+        "Why is stream.pipeline() preferred over readable.pipe()?"
+      ],
+      "evaluationCriteria": {
+        "conceptualUnderstanding": ["Recognizes buffering entire result sets causes OOM"],
+        "technicalDepth": [
+          "Explains readable/transform/writable streams and highWaterMark backpressure"
+        ],
+        "practicalApplication": ["Uses database cursors or query streams with pipeline()"],
+        "problemSolving": [
+          "Handles client disconnects and error cleanup to prevent leaked DB cursors"
+        ],
+        "communication": ["Walks through data flow end-to-end"]
+      },
+      "expectedSignals": [
+        "Avoid loading all rows into memory",
+        "Wait for drain event when write() returns false",
+        "Use pipeline() for automatic error propagation and cleanup"
+      ],
+      "commonMisconceptions": [
+        "Increasing Node --max-old-space-size as a primary fix",
+        "Assuming pipe() cleans up errors on aborted connections"
+      ],
+      "tags": ["node", "streams", "memory"]
+    },
+    {
+      "id": "node-03",
+      "moduleSlug": "node-runtime",
+      "round": 2,
+      "order": 11,
+      "topic": "CPU-Bound Work & libuv Thread Pool",
+      "difficulty": "HARD",
+      "candidatePrompt": "A Node.js API shows sudden p99 latency spikes across unrelated health-check routes whenever password hashing and image resizing run concurrently. Diagnose the root cause and propose architectural fixes.",
+      "followUpQuestions": [
+        "Which built-in Node.js operations share the libuv thread pool?",
+        "When would you choose Worker Threads over a separate background service?"
+      ],
+      "evaluationCriteria": {
+        "conceptualUnderstanding": [
+          "Distinguishes event-loop blocking from thread-pool exhaustion"
+        ],
+        "technicalDepth": [
+          "Knows UV_THREADPOOL_SIZE default (4) and async ops using it (crypto, fs, dns.lookup)"
+        ],
+        "practicalApplication": ["Proposes worker threads, queues, or dedicated compute workers"],
+        "problemSolving": ["Discusses measuring event-loop lag before tuning blindly"],
+        "communication": ["Separates diagnosis, mitigation, and verification steps"]
+      },
+      "expectedSignals": [
+        "libuv default thread pool size is 4",
+        "CPU-heavy tasks block JS thread or saturate libuv workers",
+        "Health checks suffer from event-loop delay"
+      ],
+      "commonMisconceptions": [
+        "Assuming async functions never block the event loop",
+        "Setting UV_THREADPOOL_SIZE arbitrarily high without considering CPU cores"
+      ],
+      "tags": ["node", "libuv", "performance"]
+    }
+  ]
+}
