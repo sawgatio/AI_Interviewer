@@ -25,6 +25,8 @@ import type {
   SessionWithDetails,
   TranscriptRepository,
 } from "../../database/repositories/index.js";
+import type { EvaluationService } from "../evaluations/evaluation.service.js";
+import type { AppLogger } from "../../shared/logger.js";
 import { assertCandidateOwnership, mapEngineError } from "../../shared/engine-errors.js";
 import { badRequestError, notFoundError } from "../../shared/errors.js";
 import {
@@ -40,6 +42,8 @@ export class InterviewService {
     private readonly moduleRepo: InterviewModuleRepository,
     private readonly sessionRepo: InterviewSessionRepository,
     private readonly transcriptRepo: TranscriptRepository,
+    private readonly evaluationService?: EvaluationService,
+    private readonly logger?: AppLogger,
   ) {}
 
   private async requireSession(
@@ -387,6 +391,32 @@ export class InterviewService {
               content: nextAttempt.question.candidatePrompt,
               idempotencyKey: `main-q-${nextAttempt.id}`,
             });
+          }
+        }
+
+        // Run evaluation decoupled and non-fatally so provider errors never block progression.
+        if (this.evaluationService) {
+          try {
+            await this.evaluationService.evaluateAttempt(
+              session.id,
+              result.extras.completedQuestion.id,
+              requesterCandidateId,
+            );
+            if (result.extras.round1JustCompleted) {
+              await this.evaluationService.generateRound1Report(session.id, requesterCandidateId);
+            }
+            if (result.extras.interviewCompleted) {
+              await this.evaluationService.generateFinalReport(session.id, requesterCandidateId);
+            }
+          } catch (evalErr) {
+            this.logger?.error(
+              {
+                err: evalErr,
+                sessionId: session.id,
+                attemptId: result.extras.completedQuestion.id,
+              },
+              "Non-fatal evaluation error after question completion",
+            );
           }
         }
       }

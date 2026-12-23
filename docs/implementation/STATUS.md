@@ -20,8 +20,8 @@
 | 06 | Express API and Backend Contracts | Completed | `111d4f6` | Shared Zod contracts (`packages/contracts`), versioned `/api/v1` REST modules (candidates, interviews, voice lifecycle, reports/transcript), ownership checks, mode-gated reports, live PostgreSQL Supertest suite |
 | 07 | Realtime Voice Integration | Completed | `743ec18` | Gemini Live API ephemeral-token provider (`@google/genai` `authTokens.create` on `v1alpha`) + `MockVoiceProvider` + `BrowserVoiceClient` + `GET /api/v1/modules` + `ADR-004` |
 | 08 | Voice Agent and Interview Orchestration | Completed | `1106886` | Restricted Zod tool gate (`agent-tools`), prompt-injection-resistant context builder (no rubrics/future Qs), Gemini `functionDeclarations`, integration tests |
-| 09 | Frontend Interview Experience | Completed | Pending commit | Next.js 15 Dashboard, Configuration, Pre-interview Lobby, Live Interview Call Screen (with confirmation modal), and mode-gated Report page |
-| 10 | Evaluation Engine and Hiring Reports | Not Started | — | Needs Gemini vs OpenAI evaluation confirmation |
+| 09 | Frontend Interview Experience | Completed | `fa27f94` | Next.js 15 Dashboard, Configuration, Pre-interview Lobby, Live Interview Call Screen (with confirmation modal), and mode-gated Report page |
+| 10 | Evaluation Engine and Hiring Reports | Completed | Pending commit | Separate 5×2=10 evaluator (`MockEvaluationProvider` + `GeminiEvaluationProvider`), strict Zod validation, Round 1 (`/100`) & Final (`/200`) reports, non-fatal auto-evaluation on question completion |
 | 11 | End-to-End Testing and Reliability | Not Started | — | — |
 | 12 | Security, Privacy and Observability | Not Started | — | — |
 | 13 | Documentation and Release Readiness | Not Started | — | — |

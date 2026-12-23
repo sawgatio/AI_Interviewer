@@ -20,6 +20,9 @@ import { AgentToolsService } from "./modules/agent/agent-tools.service.js";
 import { createModulesRouter } from "./modules/catalog/module.routes.js";
 import { createCandidateRouter } from "./modules/candidates/candidate.routes.js";
 import { CandidateService } from "./modules/candidates/candidate.service.js";
+import { createEvaluationProvider } from "./modules/evaluations/evaluation.provider.js";
+import { createEvaluationRouter } from "./modules/evaluations/evaluation.routes.js";
+import { EvaluationService } from "./modules/evaluations/evaluation.service.js";
 import { createInterviewRouter } from "./modules/interviews/interview.routes.js";
 import { InterviewService } from "./modules/interviews/interview.service.js";
 import { createReportRouter } from "./modules/reports/report.routes.js";
@@ -84,12 +87,20 @@ export function createApp({ env, logger = createLogger(env), prisma }: CreateApp
     const transcriptRepo = new TranscriptRepository(prisma);
     const evaluationRepo = new EvaluationRepository(prisma);
 
+    const evaluationService = new EvaluationService(
+      createEvaluationProvider(env),
+      sessionRepo,
+      transcriptRepo,
+      evaluationRepo,
+    );
     const candidateService = new CandidateService(candidateRepo);
     const interviewService = new InterviewService(
       candidateRepo,
       moduleRepo,
       sessionRepo,
       transcriptRepo,
+      evaluationService,
+      logger,
     );
     const voiceService = new VoiceSessionService(createVoiceProvider(env), sessionRepo);
     const reportService = new ReportService(sessionRepo, transcriptRepo, evaluationRepo);
@@ -99,6 +110,7 @@ export function createApp({ env, logger = createLogger(env), prisma }: CreateApp
     app.use("/api/v1/candidates", createCandidateRouter(candidateService));
     app.use("/api/v1/interviews", createInterviewRouter(interviewService));
     app.use("/api/v1/interviews", createAgentRouter(agentToolsService));
+    app.use("/api/v1/interviews", createEvaluationRouter(evaluationService));
     app.use("/api/v1/interviews", createReportRouter(reportService));
     app.use("/api/v1/voice", createVoiceRouter(voiceService));
   }
